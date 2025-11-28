@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SIEM Rules</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+
+<body>
+<h1>Rules</h1>
+
+<div class="rules-box">
+    <h2>Loaded Rules</h2>
+    <div id="rules-container">Loading...</div>
+</div>
+
+<script>
+  async function loadRules() {
+    const response = await fetch("/public/api/rules");
+    const data = await response.json();
+
+    const container = document.getElementById("rules-container");
+    container.innerHTML = "";
+
+    if (!data.rules || data.rules.length === 0) {
+        container.innerHTML = "<p>No rules found.</p>";
+        return;
+    }
+
+    data.rules.forEach(rule => {
+        container.innerHTML += `
+            <div class="rule-card">
+                <h3>${rule.name}</h3>
+                <pre>${rule.content}</pre>
+            </div>
+        `;
+    });
+}
+
+window.onload = loadRules;
+
+</script>
+</body>
+</html>

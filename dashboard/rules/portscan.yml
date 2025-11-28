@@ -1,0 +1,12 @@
+id: port_scan_detection
+alert: Multiple port scans detected
+description: Detects repeated port scan events from the same IP
+severity: High
+
+type: threshold
+field: event_type
+match: PORT_SCAN
+
+group_by: src_ip
+threshold: 1
+window_seconds: 10

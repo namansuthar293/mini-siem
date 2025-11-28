@@ -1,0 +1,146 @@
+<!-- templates/index.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini SIEM Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="site-wrap">
+    <header class="topbar">
+      <div class="brand"><h1>Mini SIEM Dashboard</h1></div>
+      <div class="top-actions">
+        <button id="themeToggle" class="theme-toggle">🌙 Dark Mode</button>
+        <button id="refreshBtn" class="theme-toggle">🔁 Refresh</button>
+        <button id="pauseBtn" class="theme-toggle">⏸️ Pause</button>
+        <!-- put this inside .top-actions (replace existing Login/Logout links) -->
+<button id="authToggle"
+        class="theme-toggle"
+        data-logged-in="{{ 'true' if session.get('logged_in') else 'false' }}">
+  {% if session.get('logged_in') %}
+    🔓 Logout
+  {% else %}
+    🔒 Login
+  {% endif %}
+</button>
+        <a class="link" href="{{ url_for('rules_page') }}">Rules</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="cards" aria-label="summary-cards">
+        <article class="card">
+          <h4>Total Logs</h4>
+          <div id="totalLogs" class="card-value">{{ stats.total_logs if stats else 0 }}</div>
+        </article>
+        <article class="card">
+          <h4>Total Alerts</h4>
+          <div id="totalAlerts" class="card-value">{{ stats.total_alerts if stats else 0 }}</div>
+        </article>
+        <article class="card">
+          <h4>Failed Events</h4>
+          <div id="failedCount" class="card-value">{{ stats.failed_count if stats else 0 }}</div>
+        </article>
+        <article class="card">
+          <h4>Top Sources</h4>
+          <ul id="topSources" class="top-sources">
+            {% for ip,count in stats.top_src %}
+              <li>{{ ip }} — {{ count }}</li>
+            {% endfor %}
+          </ul>
+        </article>
+      </section>
+
+      <section class="grid">
+        <div class="left-col">
+          <div class="panel">
+            <h3>Events</h3>
+            <div class="events-wrap">
+              <div style="flex:1;">
+                <canvas id="eventChart" width="720" height="240" style="width:100%;height:240px;"></canvas>
+                <div id="eventLegend" class="legend" style="margin-top:10px;"></div>
+              </div>
+              <div style="width:260px;">
+                <h4 style="margin:0 0 8px 0;">Alerts Severity Timeline</h4>
+                <canvas id="alertsTimeline" width="260" height="180" style="width:100%;height:180px;"></canvas>
+                <div style="margin-top:8px;" id="timelineLegend"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel logs-panel" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0">Logs</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <select id="severityFilter" style="padding:6px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text)">
+                  <option value="">All severities</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <input id="logSearch" placeholder="Search logs or IP..." style="padding:6px;border-radius:6px;border:1px solid var(--border)" />
+                <button id="exportLogsBtn" class="theme-toggle">⬇️ Export</button>
+              </div>
+            </div>
+
+            <div class="scroll-area" style="margin-top:12px;">
+              <table id="logTable" class="log-table" width="100%">
+                <thead><tr><th>Time</th><th>Severity</th><th>Source</th><th>Event</th><th>Details</th></tr></thead>
+                <tbody id="logTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <aside class="right-col">
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0">Alerts</h3>
+              <button id="clearAlertsBtn" class="theme-toggle">🧹 Clear</button>
+            </div>
+            <div id="alertList" class="small-list" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="panel" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3 style="margin:0">Rules (Read-only)</h3>
+              <button id="manageBtn" class="theme-toggle">⚙️ Manage</button>
+            </div>
+            <div id="rulesList" class="small-list" style="margin-top:12px;"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="footer"><small>Mini SIEM — local dev dashboard</small></footer>
+  </div>
+
+  <!-- Manage modal included so it always exists -->
+  <div id="manageModal" class="modal-backdrop" style="display:none;">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+      <div class="modal-header">
+        <div id="manageTitle"><strong>Manage Rules</strong></div>
+        <div><button id="manageClose" class="btn">Close</button></div>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px;">
+          <button id="addRuleBtn" class="btn primary">+ Add Rule</button>
+          <button id="validateRuleBtn" class="btn">Validate</button>
+          <div class="muted">You can paste JSON or YAML for rules. Validate before saving.</div>
+        </div>
+        <div id="rulesEditor"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="manageCancel" class="btn">Cancel</button>
+        <button id="manageSave" class="btn primary">Save Rules</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

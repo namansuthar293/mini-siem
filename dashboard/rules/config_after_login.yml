@@ -1,0 +1,12 @@
+id: config_change_after_login
+alert: Suspicious config change after login
+severity: High
+
+type: sequence
+group_by: src_ip
+
+sequence:
+  - event_type: LOGIN_SUCCESS
+  - event_type: CONFIG_CHANGE
+
+window_seconds: 60

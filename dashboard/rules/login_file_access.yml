@@ -1,0 +1,13 @@
+id: login_then_file_access
+alert: File access following login
+severity: Medium
+description: Detects potential lateral movement or data access after login
+
+type: sequence
+group_by: src_ip
+
+sequence:
+  - event_type: LOGIN_SUCCESS
+  - event_type: FILE_ACCESS
+
+window_seconds: 30

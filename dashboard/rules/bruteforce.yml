@@ -1,0 +1,12 @@
+id: brute_force_auth_error
+alert: Multiple authentication failures detected
+description: Detects repeated AUTH_ERROR events from the same IP
+severity: High
+
+type: threshold
+field: event_type
+match: AUTH_ERROR
+
+group_by: src_ip
+threshold: 3
+window_seconds: 10

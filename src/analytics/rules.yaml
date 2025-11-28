@@ -1,0 +1,56 @@
+# ---------- RULE 1 : Brute Force ----------
+- id: 001
+  name: Brute Force Login
+  condition:
+    field: event_type
+    equals: auth_fail
+  threshold: 5
+  window: 60     # seconds
+  alert: "Possible brute force attack detected"
+
+# ---------- RULE 2 : Suspicious File Access ----------
+- id: 002
+  name: Suspicious File Access
+  condition:
+    field: event_type
+    equals: file_access
+  alert: "Sensitive file accessed"
+
+# ---------- RULE 3 : High-Risk IP Activity ----------
+- id: 003
+  name: High-Risk IP Activity
+  condition:
+    field: src_ip
+    in:
+      - "45.33.32.156"
+      - "103.21.244.0"
+      - "185.220.101.37"
+  alert: "Connection from known malicious IP"
+
+# ---------- RULE 4 : Privilege Escalation ----------
+- id: 004
+  name: Privilege Escalation
+  sequence:
+    - event_type: auth_success
+    - event_type: sudo_access
+  alert: "Privilege escalation detected"
+
+# ---------- RULE 5 : Multi-Stage Attack ----------
+- id: 005
+  name: Multi-Stage Attack
+  sequence:
+    - event_type: auth_fail
+      count: 3
+    - event_type: auth_success
+    - event_type: file_access
+  alert: "Multi-stage attack detected"
+
+# ---------- RULE 6 : Internal Reconnaissance ----------
+- id: 006
+  name: Internal Recon Scan
+  condition:
+    field: event_type
+    equals: port_scan
+  threshold: 10
+  window: 30
+  alert: "Internal host performing port scan"

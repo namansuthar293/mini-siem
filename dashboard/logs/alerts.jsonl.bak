@@ -1,0 +1,1 @@
+{"id": "brute_force_auth_error-192.168.1.50-1764283587", "alert": "Multiple authentication failures detected", "severity": "High", "rule_id": "brute_force_auth_error", "timestamp": "2025-11-27T22:48:32.896436+00:00", "source": "192.168.1.50", "count": 3, "rule_type": "threshold"}

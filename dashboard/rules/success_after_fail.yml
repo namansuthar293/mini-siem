@@ -1,0 +1,14 @@
+id: suspicious_success_after_fail
+alert: Suspicious login success after authentication errors
+description: Detects LOGIN_SUCCESS following multiple AUTH_ERROR from same IP
+severity: Medium
+
+type: sequence
+group_by: src_ip
+
+sequence:
+  - event_type: AUTH_ERROR
+  - event_type: AUTH_ERROR
+  - event_type: LOGIN_SUCCESS
+
+window_seconds: 20
